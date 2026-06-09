@@ -1,6 +1,7 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 import { createBot } from "./bot";
+import { startDepositPoller } from "./lib/deposit-poller";
 
 const rawPort = process.env["PORT"];
 
@@ -25,10 +26,12 @@ if (!token) {
     bot.setWebHook(`${webhookUrl}/api/bot/webhook`).then(() => {
       logger.info({ webhookUrl }, "Telegram webhook set");
     }).catch(err => logger.error({ err }, "Failed to set webhook"));
+    startDepositPoller(bot);
   } else {
     // Polling mode for development
-    createBot(token);
+    const bot = createBot(token);
     logger.info("Telegram bot started in polling mode");
+    startDepositPoller(bot);
   }
 }
 

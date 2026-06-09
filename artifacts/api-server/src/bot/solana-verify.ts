@@ -1,1 +1,1 @@
-export { verifyMagicDeposit } from "../lib/solana";
+export { verifyMagicDeposit, getTreasuryRecentSignatures } from "../lib/solana";
