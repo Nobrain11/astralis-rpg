@@ -1,6 +1,8 @@
 import express, { type Express } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
+import path from "path";
+import { fileURLToPath } from "url";
 import router from "./routes";
 import { logger } from "./lib/logger";
 
@@ -30,5 +32,13 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/api", router);
+
+// Serve Mini App static files in production
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const miniAppDist = path.resolve(__dirname, "../../mini-app/dist");
+app.use("/mini-app", express.static(miniAppDist));
+app.get("/mini-app/{*splat}", (_req, res) => {
+  res.sendFile(path.join(miniAppDist, "index.html"));
+});
 
 export default app;
