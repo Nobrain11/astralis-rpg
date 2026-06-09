@@ -26,3 +26,8 @@ externalPort = 80
 [[ports]]
 localPort = 8081
 externalPort = 8081
+
+[userenv]
+
+[userenv.shared]
+MAGIC_MINT_ADDRESS = "Htg5dsESFUSRdtNQ42JCgkUx5ikH6sK54nfkWFVdpump"
