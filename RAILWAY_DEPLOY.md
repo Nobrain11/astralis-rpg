@@ -26,6 +26,7 @@ In Railway → your service → Variables, add:
 | `SOLANA_RPC_URL` | Your Solana RPC endpoint (e.g. from Helius, Alchemy, or QuickNode) |
 | `MAGIC_MINT_ADDRESS` | The $MAGIC token mint address on Solana |
 | `MINI_APP_URL` | Your Telegram Mini App URL (after setting up via BotFather) |
+| `PUBLIC_BASE_URL` | Your Railway public URL e.g. `https://astralis.up.railway.app` (enables class art photos in bot) |
 | `PORT` | `3000` |
 | `NODE_ENV` | `production` |
 

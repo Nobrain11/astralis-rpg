@@ -33,8 +33,12 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use("/api", router);
 
-// Serve Mini App static files in production
+// Serve character art and other public static assets
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const publicDir = path.resolve(__dirname, "../public");
+app.use("/public", express.static(publicDir));
+
+// Serve Mini App static files in production
 const miniAppDist = path.resolve(__dirname, "../../mini-app/dist");
 app.use("/mini-app", express.static(miniAppDist));
 app.get("/mini-app/{*splat}", (_req, res) => {

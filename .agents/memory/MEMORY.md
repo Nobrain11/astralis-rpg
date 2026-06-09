@@ -1,0 +1,2 @@
+- [Astralis hero classes](astralis-classes.md) — 7 classes with character art; Chronomancer replaces Tank; art in public/classes/
+- [Astralis Solana config](astralis-solana.md) — Helius RPC in SOLANA_RPC_URL secret; mint in MAGIC_MINT_ADDRESS env var; treasury wallet hardcoded in game-constants.ts

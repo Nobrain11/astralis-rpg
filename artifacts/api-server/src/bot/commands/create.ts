@@ -17,14 +17,22 @@ export async function handleCreate(bot: TelegramBot, msg: TelegramBot.Message) {
   }
 
   const keyboard: TelegramBot.InlineKeyboardMarkup = {
-    inline_keyboard: HERO_CLASSES.map(c => ([{
-      text: `${c.emoji} ${c.name} — ATK:${c.atk} DEF:${c.def} SPD:${c.spd}`,
-      callback_data: `choose_class_${c.name}`,
-    }])),
+    inline_keyboard: [
+      ...HERO_CLASSES.slice(0, 6).reduce<TelegramBot.InlineKeyboardButton[][]>((rows, c, i) => {
+        if (i % 2 === 0) rows.push([]);
+        rows[rows.length - 1]!.push({ text: `${c.emoji} ${c.name}`, callback_data: `choose_class_${c.name}` });
+        return rows;
+      }, []),
+      // Last class on its own row if odd count
+      ...(HERO_CLASSES.length % 2 !== 0
+        ? [[{ text: `${HERO_CLASSES[HERO_CLASSES.length - 1]!.emoji} ${HERO_CLASSES[HERO_CLASSES.length - 1]!.name}`, callback_data: `choose_class_${HERO_CLASSES[HERO_CLASSES.length - 1]!.name}` }]]
+        : []),
+    ],
   };
 
   await bot.sendMessage(chatId,
-    `✨ *Create Your Hero*\n\nChoose your class, adventurer!\n\nEach class has unique strengths. Pick wisely — you cannot change it later.`,
+    `✨ *Create Your Hero*\n\nChoose your class, adventurer! Each has unique strengths — choose wisely, you cannot change it later.\n\n` +
+    HERO_CLASSES.map(c => `${c.emoji} *${c.name}* — ${c.role}`).join("\n"),
     { parse_mode: "Markdown", reply_markup: keyboard }
   );
 }
@@ -41,13 +49,27 @@ export async function handleChooseClass(bot: TelegramBot, query: TelegramBot.Cal
 
   pendingCreation.set(userId, className);
 
-  await bot.sendMessage(chatId,
+  const caption =
     `${heroClass.emoji} *${heroClass.name}* selected!\n\n` +
+    `_${heroClass.description}_\n\n` +
     `⚔️ ATK: ${heroClass.atk} | 🛡️ DEF: ${heroClass.def} | 🔮 MAG: ${heroClass.mag}\n` +
     `💨 SPD: ${heroClass.spd} | 🎯 CRIT: ${heroClass.crit}% | ❤️ HP: ${heroClass.hp}\n\n` +
-    `Now send me your *hero name* (letters and numbers only, 3–20 chars):`,
-    { parse_mode: "Markdown" }
-  );
+    `Now send me your *hero name* (letters, numbers, underscore — 3–20 chars):`;
+
+  const baseUrl = process.env["PUBLIC_BASE_URL"] ?? "";
+  if (heroClass.image && baseUrl) {
+    try {
+      await bot.sendPhoto(chatId, `${baseUrl}/public/classes/${heroClass.image}`, {
+        caption,
+        parse_mode: "Markdown",
+      });
+      return;
+    } catch {
+      // Fall through to text message if photo fails
+    }
+  }
+
+  await bot.sendMessage(chatId, caption, { parse_mode: "Markdown" });
 }
 
 export async function handleHeroName(bot: TelegramBot, msg: TelegramBot.Message): Promise<boolean> {
